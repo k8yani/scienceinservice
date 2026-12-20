@@ -1,9 +1,9 @@
 .sis-tools,.languages,.paths,#language-note:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
 .sis-tools,#language-note{background:#edf5f6;justify-content:center;padding:.6rem 4%}
 .languages{background:#dce9ee;border-radius:1.6rem;padding:3px;gap:0;max-width:100%}
-.languages button,.sis-tools button,.paths button,.paths a,#language-note button{font:600 1rem/1.45 system-ui;cursor:pointer;min-height:44px;border:0;border-radius:8px;padding:.55em .9em;background:#00675f;color:white}
+.languages button,.sis-tools button,.paths button,.paths a,#language-note button,.welcome-toolbar button{font:600 1rem/1.45 system-ui;cursor:pointer;min-height:44px;border:0;border-radius:8px;padding:.55em .9em;background:#00675f;color:white}
 .languages button,.sis-tools #large{background:transparent;color:#153954;border-radius:2rem;padding:.45em .7em}
-.languages button[aria-pressed=true],#large[aria-pressed=true]{background:white;color:#114961;box-shadow:0 1px 5px #15395440;text-decoration:underline;text-underline-offset:4px}
+.languages button[aria-pressed=true],[data-large-toggle][aria-pressed=true]{background:white;color:#114961;box-shadow:0 1px 5px #15395440;text-decoration:underline;text-underline-offset:4px}
 .paths{margin:1rem auto}.paths a:last-child,#continue{background:#edf4f7;color:#143958}
 .sis-guides{padding:2rem 0 4rem}.sis-guides .tiles{gap:1.25rem;margin:1.25rem 0}
 .sis-guides article{border-top:4px solid #007c83;padding:.35rem 1.25rem;background:#f2f7fa}
@@ -29,3 +29,17 @@ html[lang=en] .local-summary{display:none}
 .local-summary h2{margin-top:0}
 [hidden]{display:none!important}
 @media print{.local-summary{break-inside:avoid}}
+
+.welcome-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem}
+.welcome-toolbar #welcome-large{margin-inline-start:auto;background:#edf4f7;color:#143958;border:1px solid #93b2ba;flex:0 0 auto}
+.welcome-toolbar #welcome-large[aria-pressed=true]{background:#00675f;color:#fff;text-decoration:underline}
+#welcome #process{background:#edf5f6;border-inline-start-color:#007c83;color:#164659;font-weight:400}
+.community-page.sis-guides{padding-top:2rem;max-width:1150px}
+.community-page.sis-guides h1{margin-top:0}
+.community-page .tiles{margin-top:1.5rem}
+.large #welcome p,.large #welcome textarea,.large #welcome button,.large #welcome label{font-size:1rem!important;line-height:1.6}
+.bottom .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.bottom{background:#123958;color:#fff;padding:1.75rem 0;font-size:.9rem}
+.bottom .wrap{width:min(1150px,91%);margin:auto}.bottom a{color:#fff}
+@media(max-width:640px){.welcome-toolbar{align-items:flex-start}.welcome-toolbar #welcome-large{margin-inline-start:auto}.community-page .tiles{grid-template-columns:1fr}.bottom .wrap{align-items:flex-start;flex-direction:column;gap:.5rem}}
+@media print{.bottom{display:none!important}}

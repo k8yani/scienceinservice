@@ -7,7 +7,6 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 BASE = 'https://scienceinservice.com/'
-FAVICON = BASE + 'favicon.svg'
 FAVICON_PNG = BASE + 'favicon.png'
 IMAGES = {
     'glp1.html': 'og-glp1.png',
@@ -33,8 +32,9 @@ AUTHOR = {
 ARTICLES = {'glp1.html', 'ramadan.html', 'south-asian.html', 'ramadan-poster.html', 'south-asian-poster.html'}
 GUIDES = {'levothyroxine.html', 'ramadan-guide.html', 'south-asian-guide.html'}
 DESCRIPTIONS = {
-    'index.html': 'Science in Service by Mohammad Kiyani is an independent student-led project sharing health research, community education and evidence-based medicine guides.',
-    'about.html': 'Learn about Science in Service, Mohammad Kiyani, its research principles, editorial disclosures and community health mission.',
+    'index.html': 'Science in Service is a student-led community health project helping families understand medicines and prepare for medical visits.',
+    'about.html': 'Learn why Science in Service was founded and how its student-led community health mission makes medical information accessible.',
+    'community.html': 'Browse approachable community health guides to medicines, Ramadan and diabetes, and diabetes screening.',
     'research.html': 'Explore independent health research and educational guides on GLP-1 medicines, Ramadan fasting, South Asian cardiometabolic health and thyroid medicine.',
     'topics.html': 'Browse health topics including diabetes, medicine safety, heart health, thyroid function and community health.',
     'methods.html': 'Learn how to interpret clinical research, compare risks and understand the limitations of independent research pilots.',
@@ -142,7 +142,6 @@ def render(root):
         escaped_desc = html.escape(desc, quote=True)
         escaped_title = html.escape(clean_title, quote=True)
         meta = (
-            f'<link rel="icon" type="image/svg+xml" href="{FAVICON}">'
             f'<link rel="icon" type="image/png" sizes="192x192" href="{FAVICON_PNG}">'
             f'<link rel="apple-touch-icon" href="{FAVICON_PNG}">'
             f'<meta name="description" content="{escaped_desc}">'

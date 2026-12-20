@@ -118,23 +118,21 @@ def explore(i):
 
 def render():
     validate()
-    def read(key): return Path(key+'.html').read_text()
+    def read(key): return Path(key+'.html').read_text(encoding='utf8')
     def save(key,data): Path(key+'.html').write_text(data.strip(),encoding='utf8')
     base=read('about')
     head=base.split('<main>')[0].replace(css,'')
     foot='</main>'+base.split('</main>')[1].replace('mohammad@kiyani.net',email)
-    about=f"""<h1>About Science in Service</h1><p>Science in Service aims to make clinical research practical in everyday medical visits while keeping every estimate traceable to its primary source and Python code.</p>
-<h2>Why I started Science in Service</h2><p>This project grew out of two experiences that showed me how wide the gap can be between published medical evidence and the questions families actually carry into appointments. At home, my mother began asking me practical questions about her thyroid medication—why breakfast timing mattered, why certain supplements had to be spaced apart, and why she still needed the tablet when her blood test came back normal. Looking up the prescribing information and thyroid society guidance together led to the <a href="levothyroxine.html">levothyroxine guide</a>.</p>
-<p>My experience at a community health fair reinforced the same lesson on a larger scale. Seeing how many people had straightforward, urgent questions about diabetes screening, fasting during Ramadan, and newer weight or heart medicines made it clear that technical papers alone are not enough—communities need clear, culturally aware summaries they can bring straight to a clinician.</p>
+    about=f"""<h1>About Science in Service</h1><p>Science in Service is a student-led community health project that helps families understand health information and feel more prepared for medical visits. We bring medical research into everyday language, with attention to the cultural, religious and practical questions that shape decisions about health.</p>
+<h2>Why I started Science in Service</h2><p>Science in Service began at home, when questions about my mother’s thyroid medication made me realize how difficult it can be to find clear answers to everyday health questions. I wanted to make that information easier for families to understand and discuss with their healthcare providers.</p>
+<p>My experience at a community health fair reinforced the importance of that goal. Listening to people ask about diabetes screening, fasting during Ramadan and newer medications showed me the need for trustworthy, culturally aware information built around the questions that matter to the community.</p>
 <h2>Three research pillars</h2>
-<div class="sheet"><h3>Clinical Evidence</h3><p>Compare benefits, harms and uncertainty in the same population. The <a href="glp1.html">GLP-1 review</a> examines why people stopped treatment alongside cardiovascular outcomes.</p></div>
-<div class="sheet"><h3>Community Health</h3><p>Start with decisions people face in their own setting. Our pilots explore <a href="ramadan.html">fasting during Ramadan</a> and <a href="south-asian.html">diabetes screening in South Asian communities</a>.</p></div>
-<div class="sheet"><h3>Knowledge Accessibility</h3><p>Translate estimates into everyday language. The <a href="south-asian-guide.html">screening guide</a> explains who a threshold might miss. The <a href="ramadan-guide.html">Ramadan worksheet</a> helps readers prepare for a clinical visit.</p></div>
-<h2>What each project owes its readers</h2><p>Each project pairs a research report with a public resource. Our standard is to reproduce a published result first, document the data and code, report inconclusive findings and explain what remains uncertain. A pilot uses selected studies. A completed review requires documented searching, screening and appraisal.</p>
-<h2 id="contact">Mohammad Kiyani</h2><p>Author and project lead · Independent student-led educational work · <a href="https://www.linkedin.com/in/mohammadkiyani/">LinkedIn</a> · <a href="{repo}">GitHub</a></p>
-<p><strong>Authorship and verification:</strong> Mohammad Kiyani designed the project scope, transcribed published aggregate counts from primary trials and cohort tables, ran the statistical replications and wrote the Python verification tests. AI tools assisted with literature query drafting, initial prose editing and static-site/build implementation, with automated consistency checks. Independent source verification remains pending.</p>
-<p><strong>Review status:</strong> The pilots, working paper and medication guides currently await independent clinical and epidemiological review. No institutional endorsement is claimed. The guides are discussion drafts for review before community distribution; personal treatment decisions belong with a qualified clinician.</p>
-<p>For corrections, clinical or faculty review, or community partnerships, write to <a href="mailto:{email}">{email}</a>. Include the page, disputed passage and source. Please omit private medical information.</p>"""
+<div class="sheet"><h3>Clinical Evidence</h3><p>Help people understand the potential benefits, risks and uncertainty of medical decisions.</p></div>
+<div class="sheet"><h3>Community Health</h3><p>Start with the questions and practical needs of the communities we serve.</p></div>
+<div class="sheet"><h3>Knowledge Accessibility</h3><p>Make health information easier to understand and use, regardless of language or background.</p></div>
+<h2 id="contact">Mohammad Kiyani</h2><p>Founder and project lead · <a href="https://www.linkedin.com/in/mohammadkiyani/">LinkedIn</a></p>
+<p>For community partnerships, clinical review, or corrections, contact <a href="mailto:{email}">{email}</a>. Please omit private medical information.</p>
+<p><strong>Editorial status:</strong> Science in Service is an independent student-led educational project. Materials include AI-assisted drafting and analysis and await independent clinical and source review. No institutional endorsement is claimed. Personal treatment decisions belong with a qualified clinician.</p>"""
     save('about',head+css+'<main><div class="wrap inner">'+about+'</div>'+foot)
     entries=''
     records=[]

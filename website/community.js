@@ -58,21 +58,30 @@
   switchTo(['ar','ur','bn'].includes(read('language'))?read('language'):'en');
   function large(enabled) {
     document.documentElement.classList.toggle('large',enabled);
-    byId('large').setAttribute('aria-pressed',enabled);
+    document.querySelectorAll('[data-large-toggle]').forEach(el=>el.setAttribute('aria-pressed',enabled));
     save('large',enabled?'1':'0');
   }
   large(read('large')==='1');
-  byId('large').onclick=()=>large(!document.documentElement.classList.contains('large'));
+  document.querySelectorAll('[data-large-toggle]').forEach(el=>el.onclick=()=>large(!document.documentElement.classList.contains('large')));
   const open = () => {
     if(dialog.showModal) dialog.showModal(); else dialog.setAttribute('open','');
     save('seen','1');
   };
   byId('ask-open').onclick=()=>{open();question.focus()};
   if(byId('community-question')) byId('community-question').onclick=byId('ask-open').onclick;
-  function clear(){question.value='';byId('process').hidden=true}
+  function reviewExpanded(expanded, scroll=false) {
+    const process=byId('process'), button=byId('preview');
+    const label=button.querySelector('[data-word]');
+    process.hidden=!expanded;
+    button.setAttribute('aria-expanded',String(expanded));
+    label.dataset.word=expanded?'hide_review':'explain';
+    label.textContent=words[label.dataset.word][language];
+    if(expanded && scroll) process.scrollIntoView({block:'nearest'});
+  }
+  function clear(){question.value='';reviewExpanded(false)}
   dialog.onclose=clear;
   window.addEventListener('pagehide',clear);
   byId('continue').onclick=()=>{if(dialog.close) dialog.close();else {dialog.removeAttribute('open');clear()}};
-  byId('preview').onclick=()=>{byId('process').hidden=false;byId('process').scrollIntoView({block:'nearest'})};
+  byId('preview').onclick=()=>reviewExpanded(byId('process').hidden,true);
   if(!read('seen')) open();
 })();

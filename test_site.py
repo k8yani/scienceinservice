@@ -52,6 +52,47 @@ class Integrity(unittest.TestCase):
                 self.assertFalse(any('portal' in n or '.sqlite' in n for n in z.namelist()))
                 self.assertIsNone(z.testzip())
 
+    def test_community_preview_layout(self):
+        def page(name):
+            source=(build.DOCS/(name+'.html')).read_text(encoding='utf8')
+            return source, maintenance.unwrap(source)
+        for path in build.DOCS.glob('*.html'):
+            if path.stem.startswith('google') or path.stem == '404':
+                continue
+            source,html=page(path.stem)
+            dialog=re.search(r'<dialog id="welcome".*?</dialog>',html,re.S).group()
+            footer=re.search(r'<div class="bottom" role="contentinfo">.*?</div></div>',html,re.S).group()
+            self.assertIn('id="welcome-large"',dialog)
+            self.assertIn('data-large-toggle aria-pressed="false"',dialog)
+            self.assertIn('aria-expanded="false" aria-controls="process"',dialog)
+            self.assertIn('Leave out personal details. For urgent help, contact emergency services.',dialog)
+            self.assertNotIn('Nothing is sent or saved',dialog)
+            self.assertIn('© 2026 Science in Service',footer)
+            self.assertIn('admin@scienceinservice.com',footer)
+            self.assertNotIn('LinkedIn',footer)
+            self.assertNotIn('Mohammad Kiyani',footer)
+            if maintenance.ENABLED:
+                self.assertIn('rel="icon" type="image/png" sizes="192x192"',source.split('</head>')[0])
+        _,home=page('index')
+        main=re.search(r'<main>.*?</main>',home,re.S).group()
+        self.assertNotIn('class="review-note"',main)
+        self.assertNotIn('What does the tablet replace?',main)
+        self.assertIn('Learn how levothyroxine replaces thyroid hormone',main)
+        self.assertIn('class="banner"',main)
+        _,community=page('community')
+        mast=re.search(r'<div class="mast wrap">.*?</div>',community,re.S).group()
+        self.assertIn('role="search"',mast)
+        self.assertNotIn('class="banner"',re.search(r'<main>.*?</main>',community,re.S).group())
+        _,about=page('about')
+        about_main=re.search(r'<main>.*?</main>',about,re.S).group()
+        self.assertNotIn('What each project owes its readers',about_main)
+        self.assertNotIn('primary source and Python code',about_main)
+        self.assertNotIn('—',about_main)
+        self.assertIn('community health fair',about_main)
+        self.assertIn('LinkedIn',about_main)
+        pillars=about_main.split('Three research pillars',1)[1].split('<h2 id="contact"',1)[0]
+        self.assertNotIn('href=',pillars)
+
     def test_maintenance_round_trip(self):
         sample = '<!doctype html><html><head><title>Example</title></head><body><h1>Original</h1><script>console.log("example")</script></body></html>'
         with TemporaryDirectory() as directory:

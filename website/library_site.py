@@ -2,16 +2,19 @@
 import json,html
 from pathlib import Path
 
+def site_footer():
+    return '<div class="bottom" role="contentinfo"><div class="wrap"><strong>© 2026 Science in Service</strong><a href="mailto:admin@scienceinservice.com">admin@scienceinservice.com</a><a href="#">Back to top ↑</a></div></div>'
+
 def render(article,chapters,refs,ids,nav):
     contact='<a href="mailto:admin@scienceinservice.com">admin@scienceinservice.com</a> · <a href="https://www.linkedin.com/in/mohammadkiyani/">LinkedIn ↗</a>'
-    links={'index':'Home','research':'Research library','topics':'Health topics','methods':'Research methods','about':'About'}
+    links={'index':'Home','community':'Community guides','research':'Research library','topics':'Health topics','methods':'Research methods','about':'About'}
     form='<form role="search" action="search.html"><input type="search" name="q" aria-label="Search Science in Service" placeholder="Search topics, studies, and authors"><button>Search</button></form>'
     def head(key):
         menu=''.join('<a '+('aria-current="page" ' if name==key else '')+f'href="{name}.html">{title}</a>' for name,title in links.items())
         return f'''<a class="skip" href="#content">Skip to content</a><div role="banner"><div class="utility"><div class="wrap">Independent health research <a href="about.html#contact">Contact</a></div></div>
         <div class="mast wrap"><a class="brand" href="index.html"><svg width="47" height="46" viewBox="0 0 48 46" aria-hidden="true"><path fill="#00699b" d="M2 9Q14 7 23 15V43Q14 36 2 37Z"/><path fill="#008477" d="M46 9Q34 7 25 15V43Q34 36 46 37Z"/><circle fill="#163e67" cx="24" cy="6" r="5"/></svg>Science in Service</a>{form if key not in ['index','search'] else ''}</div></div>
         <div class="bar" role="navigation" aria-label="Primary"><div class="wrap">{menu}</div></div><div id="content"></div>'''
-    foot=f'<div class="bottom" role="contentinfo"><div class="wrap"><strong>Science in Service</strong><div>Mohammad Kiyani · {contact}</div><a href="#">Back to top ↑</a></div></div>'
+    foot=site_footer()
     def write(key,title,body):
         Path(key+'.html').write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Science in Service</title><link rel="stylesheet" href="site.css"></head><body>{head(key)}<main>{body}</main>{foot}</body></html>',encoding='utf8')
     Path('glp1.html').write_text(article.replace('@@header@@',head('research')+'<nav aria-label="In this study">'+nav+'<a href="#references">Sources</a></nav>').replace('@@footer@@',foot),encoding='utf8')
@@ -33,6 +36,7 @@ def render(article,chapters,refs,ids,nav):
     def inner(k,body):
         title=links[k]
         write(k,title,f'<div class="wrap inner"><a href="index.html">Home</a> / {title}<h1>{title}</h1>{body}</div>')
+    inner('community','')
     inner('research','<div class="tag">Working paper · 14 December 2026</div>'+study+'<p>Mohammad Kiyani · Narrative review and secondary analysis</p><h2>Downloads</h2>'+''.join(listing(*p) for p in [('manuscript.pdf','Manuscript (PDF)','Full review, methods, results and references.'),('poster.pdf','Scientific poster (PDF)','Digestive events and treatment discontinuation.'),('glp1.html#project','Data and source code','Download the trial counts, results and Python project.')]))
     inner('topics','<p>Choose a topic to open the relevant section of the GLP-1 review.</p>'+''.join(listing('glp1.html#'+k,t,d) for k,t,d in [('trial','Heart health','Cardiovascular outcomes in people with established disease.'),('response','Diabetes and weight management','Changes in blood sugar, weight and everyday function.'),('safety','Medication safety','Common symptoms, rare events and treatment withdrawal.'),('question','Digestive health','Gastrointestinal symptoms and reasons for stopping.'),('islam','Islam and medicine','Scholarly guidance on treatment and Ramadan.')]))
     inner('methods','''<h2>From published results to a public explanation</h2><p>The GLP-1 review brings together selected studies. A narrative review can connect different questions, but the selection may leave out relevant studies.</p><h2>Reading a comparison</h2><p>Start with who took part, what the comparison group received and how long the trial lasted. A difference of 15 per 1,000 means the observed proportions differed by 1.5 percentage points. A hazard ratio instead compares event rates over time among those still at risk.</p><h2>Reading uncertainty</h2><p>A confidence interval describes the precision of an estimate. When a difference interval includes zero, the data are compatible with no difference and with other values in that interval.</p><h2>Reproducing the results</h2><p>The Python code checks eight published safety tests before exploring treatment discontinuation. Group totals cannot reproduce a model that requires each person’s event time.</p><a href="glp1.html#methods">Study methods and limitations</a> · <a href="glp1.html#project">Download data and code</a>''')
