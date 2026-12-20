@@ -71,6 +71,8 @@ def main():
     if args.html_only and (not stamp.exists() or read(stamp)!=pdf_signature()):
         parser.error('PDF inputs changed. Run python3 build.py before using --html-only.')
     DOCS.mkdir(exist_ok=True)
+    from website import maintenance
+    maintenance.restore(DOCS)
     for script in (GLP/'analysis.py', COMMUNITY/'community_analysis.py'):
         subprocess.run([sys.executable, str(script)], check=True)
     static_assets = [GLP/'select.csv', GLP/'results.csv', COMMUNITY/'community.csv', COMMUNITY/'community_analysis.py']
@@ -94,6 +96,7 @@ def main():
     for file in ('manuscript.pdf', 'poster.pdf'):
         if not (DOCS/file).is_file():
             raise FileNotFoundError(f'{file} missing; run the full build or restore the published PDF.')
+    maintenance.render(DOCS)
     # Deliberately include only published sources; local review drafts stay outside the archive.
     sources = [ROOT/f for f in ('build.py','test_site.py','requirements.txt','README.md','.gitignore','docs/CNAME','docs/.nojekyll','docs/README.md','guides/README.md','research/README.md','docs/manuscript.pdf','docs/poster.pdf')]
     for directory in (GLP, COMMUNITY, ROOT/'website', ROOT/'guides/levothyroxine'):

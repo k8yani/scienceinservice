@@ -5,6 +5,8 @@ from pathlib import Path
 from zipfile import ZipFile
 from unittest.mock import patch
 import build
+from tempfile import TemporaryDirectory
+from website import maintenance
 from research.community import community_analysis as analysis
 from research.glp1.metrics import metrics
 
@@ -15,7 +17,7 @@ class Integrity(unittest.TestCase):
         self.assertAlmostEqual(data['pool'][6],0.5119645,6)
         self.assertEqual(data['total'],1869)
         for slug in ('ramadan','ramadan-manuscript','ramadan-poster'):
-            text=(build.DOCS/(slug+'.html')).read_text(encoding='utf8')
+            text=maintenance.unwrap((build.DOCS/(slug+'.html')).read_text(encoding='utf8'))
             places=2 if slug.endswith('poster') else 3
             self.assertIn(format(data['pool'][6],f'.{places}f'),text)
         with patch.dict(analysis.sensitivity,{25:60}):
@@ -31,8 +33,11 @@ class Integrity(unittest.TestCase):
         with open(build.ROOT/'website/languages.csv',encoding='utf8') as f:
             words={r['key']:r for r in csv.DictReader(f,delimiter='|')}
         for p in build.DOCS.glob('*.html'):
-            if p.name.startswith('google'): continue
-            text=p.read_text(encoding='utf8')
+            if p.name.startswith('google') or p.name == '404.html': continue
+            source=p.read_text(encoding='utf8')
+            if maintenance.ENABLED:
+                self.assertIn(maintenance.MARKER, source, p)
+            text=maintenance.unwrap(source)
             self.assertEqual(text.count('<dialog id="welcome"'),1,p)
             self.assertNotIn('LANGUAGE_DATA',text)
             self.assertNotRegex(text,r'\{(pool|first|second|missed|sens|Men|Women|stop|gi)\[')
@@ -46,3 +51,27 @@ class Integrity(unittest.TestCase):
             with ZipFile(build.DOCS/archive) as z:
                 self.assertFalse(any('portal' in n or '.sqlite' in n for n in z.namelist()))
                 self.assertIsNone(z.testzip())
+
+    def test_maintenance_round_trip(self):
+        sample = '<!doctype html><html><head><title>Example</title></head><body><h1>Original</h1><script>console.log("example")</script></body></html>'
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            page = root/'index.html'
+            page.write_text(sample, encoding='utf8')
+            verification = root/'googleexample.html'
+            verification.write_text('google-site-verification: googleexample.html', encoding='utf8')
+            with patch.object(maintenance, 'ENABLED', True):
+                maintenance.render(root)
+            gated = page.read_text(encoding='utf8')
+            self.assertIn('Site in progress', gated)
+            self.assertIn(maintenance.MARKER, gated)
+            self.assertNotIn('<h1>Original</h1>', gated)
+            self.assertEqual(maintenance.unwrap(gated), sample)
+            self.assertIn(maintenance.MARKER, (root/'404.html').read_text(encoding='utf8'))
+            self.assertEqual(verification.read_text(encoding='utf8'), 'google-site-verification: googleexample.html')
+            maintenance.restore(root)
+            self.assertEqual(page.read_text(encoding='utf8'), sample)
+            self.assertFalse((root/'404.html').exists())
+            with patch.object(maintenance, 'ENABLED', False):
+                maintenance.render(root)
+            self.assertEqual(page.read_text(encoding='utf8'), sample)

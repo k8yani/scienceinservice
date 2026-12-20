@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- sis-maintenance -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science in Service | Site in progress</title>
+<meta name="description" content="Science in Service is being developed with community feedback.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="https://scienceinservice.com/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#163954;background:#f5f8f8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 100% 5%,#e1eeee,transparent 60%),#f5f8f8}
+header{padding:clamp(1.25rem,4vw,2.5rem);display:flex;gap:.75rem;align-items:center;font:700 1.2rem/1.1 Georgia,serif}
+header svg{width:2.5rem;height:2.5rem;flex:none}
+main{display:grid;place-items:center;padding:1rem 1.25rem 3rem}
+.panel{width:min(100%,36rem);background:#fff;border:1px solid #d7e4e6;border-top:5px solid #087c76;border-radius:12px;box-shadow:0 20px 70px #133c4d14;padding:clamp(1.5rem,5vw,3.25rem)}
+h1{font:700 clamp(2rem,6vw,3rem)/1.12 Georgia,serif;margin:0 0 1rem;letter-spacing:-.025em}
+p{font-size:1.05rem;line-height:1.65;color:#3e5968;margin:0 0 1.8rem}
+label{display:block;font-weight:650;margin:0 0 .5rem}
+input,button{font:inherit;min-height:3.15rem;border-radius:6px;width:100%;padding:.8rem 1rem}
+input{border:1px solid #8da6ac;background:#fff;color:#163954}button{margin-top:.75rem;border:0;background:#00675f;color:#fff;font-weight:650;cursor:pointer}
+button:hover{background:#00524c}button:disabled{opacity:.55;cursor:default}input:focus-visible,button:focus-visible{outline:3px solid #007c83;outline-offset:3px}
+#preview-message{color:#9b341f;font-size:.95rem;min-height:1.4rem;margin:.65rem 0 0}
+footer{text-align:center;color:#58717c;font-size:.85rem;padding:0 1.25rem 1.5rem}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 48 46" aria-hidden="true"><path fill="#00699b" d="M2 9Q14 7 23 15V43Q14 36 2 37Z"/><path fill="#008477" d="M46 9Q34 7 25 15V43Q34 36 46 37Z"/><circle fill="#163e67" cx="24" cy="6" r="5"/></svg>Science in Service</header>
+<main>
+<section class="panel" aria-labelledby="progress-title">
+<h1 id="progress-title">Site in progress</h1>
+<p>We’re gathering community feedback and refining Science in Service before its public launch.</p>
+<form id="preview-form">
+<label for="preview-password">Preview password</label>
+<input id="preview-password" type="password" autocomplete="current-password" required aria-describedby="preview-message">
+<button id="preview-submit" type="submit" disabled>Enter site</button>
+<div id="preview-message" role="status" aria-live="polite"></div>
+<noscript><p>JavaScript is required to open the preview.</p></noscript>
+</form>
+</section>
+</main>
+<footer>Science in Service</footer>
+<script type="application/json" id="sis-preview-source">"\u003c!doctype html>\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003ctitle>Page not found | Science in Service\u003c/title>\u003c/head>\u003cbody>\u003cmain>\u003ch1>Page not found\u003c/h1>\u003cp>\u003ca href=\"https://scienceinservice.com/\">Return to Science in Service\u003c/a>\u003c/p>\u003c/main>\u003c/body>\u003c/html>"</script>
+<script>
+(() => {
+  'use strict';
+  // This is a static preview gate, not server-side authentication.
+  const verifier = 'bbb4457a037266e9270ac4d86d9cefad963a04fb6d014ae70fbc83312dafd6d3';
+  const salt = 'Science in Service / preview 2026-12:';
+  const key = 'sis-preview-' + verifier;
+  const form = document.getElementById('preview-form');
+  const field = document.getElementById('preview-password');
+  const button = document.getElementById('preview-submit');
+  const message = document.getElementById('preview-message');
+  function remember() {
+    try { sessionStorage.setItem(key, 'unlocked'); } catch (_) { /* restricted storage */ }
+  }
+  function unlocked() {
+    try { return sessionStorage.getItem(key) === 'unlocked'; } catch (_) { return false; }
+  }
+  function showPage() {
+    const source = JSON.parse(document.getElementById('sis-preview-source').textContent);
+    document.open();
+    document.write(source);
+    document.close();
+  }
+  if (unlocked()) {
+    // Restore the original document only after the wrapper has finished parsing.
+    window.addEventListener('DOMContentLoaded', showPage, { once: true });
+    return;
+  }
+  if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === 'undefined') {
+    message.textContent = 'Open this preview in a modern browser over HTTPS.';
+    return;
+  }
+  button.disabled = false;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    message.textContent = '';
+    try {
+      const bytes = new TextEncoder().encode(salt + field.value);
+      const digest = new Uint8Array(await window.crypto.subtle.digest('SHA-256', bytes));
+      const hex = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+      if (hex === verifier) {
+        field.value = '';
+        remember();
+        showPage();
+        return;
+      }
+      message.textContent = 'Incorrect password. Please try again.';
+      field.select();
+    } catch (_) {
+      message.textContent = 'Unable to open the preview. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -40,11 +40,12 @@ jobs:
           python -c "
           from pathlib import Path
           import re
+          from website.maintenance import unwrap
           docs = Path('docs')
           files = {p.name for p in docs.iterdir()}
           broken = []
           for p in sorted(docs.glob('*.html')):
-              s = p.read_text(encoding='utf8')
+              s = unwrap(p.read_text(encoding='utf8'))
               if s.startswith('google-site-verification:'):
                   continue
               assert '<head>' in s and '</head>' in s, p.name

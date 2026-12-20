@@ -31,7 +31,7 @@ Independent working paper 001, version 1.1.0, 14 December 2026. AI-assisted, no 
 
 ## Preview and deployment
 
-Open docs/index.html or extract docs/site.zip and open index.html. The library, search and article run offline. GitHub Pages serves main /docs. Preserve docs/CNAME and docs/.nojekyll.
+Open docs/index.html or extract docs/site.zip and open index.html. The library, search and articles run offline; the temporary preview screen requires a modern browser with Web Crypto. GitHub Pages serves main /docs. Preserve docs/CNAME and docs/.nojekyll.
 
 ## Reproduce
 
@@ -74,3 +74,11 @@ Long English text can use optional browser translation where available. Check tr
 Use Python 3.9–3.14 for the standard-library build and run
 `python3 -m unittest test_site community_portal.test_portal -v` from the full workspace.
 The public source archive intentionally omits the private portal. Run just test_site there.
+
+## Temporary maintenance mode
+
+The public site shows a maintenance screen while community feedback is gathered. All generated HTML pages, including direct article links and the 404 page, require the shared preview password before displaying the original page. The browser remembers access in session storage for the current tab. The password verifier is in `website/maintenance.html`; the password itself is not committed.
+
+GitHub Pages is static and the repository is public. This is a client-side preview gate, not secure access control. Published downloadable PDFs, data, source archives, original source files and Git history remain publicly accessible. Do not use it to protect sensitive information. For real restricted access, use a private repository and hosting that enforces authentication on the server.
+
+To reopen the site, set `ENABLED = False` in `website/maintenance.py` and rebuild with `python3 build.py --html-only`. The normal HTML and sitemap will be regenerated. The gate is applied after normal page generation, so editing the research and website sources can continue during the preview period.
